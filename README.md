@@ -241,8 +241,3 @@
 - 1100px에서 탭을 클릭하거나 좌우 방향키로 전환했다. Home과 End로 첫 탭과 마지막 탭에 이동하는 것을 확인했다.
 - 두 모달에서 확인, 취소, Esc로 닫기와 초점 이동을 확인했다. 작품 검색, 즐겨찾기 담기와 빼기, 최대 3개 제한도 확인했다.
 - 390px 다크 모드에서 위아래 방향키로 탭을 전환했다. 모달 버튼과 작품 카드가 한 열로 표시되고 가로 넘침이 없었다.
-
-### 저장소와 배포 주소
-
-- GitHub 저장소 https://github.com/Yuj-Jung-Mok/uiuxprogramming
-- 배포 주소 https://yuj-jung-mok.github.io/uiuxprogramming/
