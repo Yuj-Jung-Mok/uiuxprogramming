@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@100..900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=11">
+    <link rel="stylesheet" href="style.css?v=12">
 </head>
 <body>
     <a class="skip-link" href="#top">본문 바로가기</a>
@@ -51,41 +51,38 @@
             <div class="tabs" role="tablist" aria-label="기능 선택">
                 <button 
                     id="tab-view" 
-                    class="tab is-active"
+                    class="button tab"
                     type="button"
                     role="tab"
                     aria-selected="true"
-                    aria-controls="feature-view"
-                    data-target="#feature-view">
+                    aria-controls="feature-view">
                     편리한 조회 기능
                 </button>
                 <button 
                     id="tab-bookmark" 
-                    class="tab"
+                    class="button tab"
                     type="button"
                     role="tab"
                     aria-selected="false"
                     tabindex="-1"
-                    aria-controls="feature-bookmark"
-                    data-target="#feature-bookmark">
+                    aria-controls="feature-bookmark">
                     책갈피 기능
                 </button>
                 <button 
                     id="tab-star" 
-                    class="tab"
+                    class="button tab"
                     type="button"
                     role="tab"
                     aria-selected="false"
                     tabindex="-1"
-                    aria-controls="feature-star"
-                    data-target="#feature-star">
+                    aria-controls="feature-star">
                     즐겨찾기 기능
                 </button>
             </div>
 
             <div
                 id="feature-view"
-                class="panel is-active"
+                class="panel"
                 role="tabpanel"
                 tabindex="0"
                 aria-labelledby="tab-view">
@@ -157,12 +154,12 @@
             </div>
         </section>
 
-        <dialog id="reading-dialog" aria-labelledby="reading-title" aria-describedby="reading-description">
+        <dialog id="reading-dialog" class="modal" aria-labelledby="reading-title" aria-describedby="reading-description">
             <h2 id="reading-title">만화 정보 활용 안내</h2>
-            <p id="reading-description">만화 정보 활용에 동의하면 설정한 만화 제목으로 만화 보기를 시작할 수 있습니다. 지금은 안내만 표시되며 만화 보기는 시작되지 않습니다.</p>
+            <p id="reading-description">만화 정보 활용에 동의하면 만화 제목과 읽기 조건을 설정할 수 있습니다.</p>
             <div class="dialog-actions">
-                <button id="reading-cancel" type="button" autofocus>동의 안내 닫기</button>
-                <button id="reading-confirm" type="button">동의하고 만화 보기</button>
+                <button id="reading-cancel" class="button button-secondary" type="button" data-dialog-cancel autofocus>동의 안내 닫기</button>
+                <button id="reading-confirm" class="button" type="button" data-dialog-confirm>동의하고 만화 보기</button>
             </div>
         </dialog>
 
@@ -277,44 +274,7 @@
                     </div>
                 </div>
 
-                <ul class="comic-list">
-                    <li id="comic-1" class="comic-card" data-genre="action" data-title="불꽃 검객">
-                        <span class="comic-genre">액션</span>
-                        <h4>불꽃 검객</h4>
-                        <p>전체 120화</p>
-                        <button class="favorite-btn" type="button" data-target="#comic-1" aria-label="즐겨찾기 담기: 불꽃 검객">즐겨찾기 담기</button>
-                    </li>
-                    <li id="comic-2" class="comic-card" data-genre="action" data-title="강철 주먹">
-                        <span class="comic-genre">액션</span>
-                        <h4>강철 주먹</h4>
-                        <p>전체 86화</p>
-                        <button class="favorite-btn" type="button" data-target="#comic-2" aria-label="즐겨찾기 담기: 강철 주먹">즐겨찾기 담기</button>
-                    </li>
-                    <li id="comic-3" class="comic-card" data-genre="daily" data-title="우리 동네 빵집">
-                        <span class="comic-genre">일상</span>
-                        <h4>우리 동네 빵집</h4>
-                        <p>전체 72화</p>
-                        <button class="favorite-btn" type="button" data-target="#comic-3" aria-label="즐겨찾기 담기: 우리 동네 빵집">즐겨찾기 담기</button>
-                    </li>
-                    <li id="comic-4" class="comic-card" data-genre="daily" data-title="고양이와 자취생">
-                        <span class="comic-genre">일상</span>
-                        <h4>고양이와 자취생</h4>
-                        <p>전체 40화</p>
-                        <button class="favorite-btn" type="button" data-target="#comic-4" aria-label="즐겨찾기 담기: 고양이와 자취생">즐겨찾기 담기</button>
-                    </li>
-                    <li id="comic-5" class="comic-card" data-genre="fantasy" data-title="용의 계약">
-                        <span class="comic-genre">판타지</span>
-                        <h4>용의 계약</h4>
-                        <p>전체 150화</p>
-                        <button class="favorite-btn" type="button" data-target="#comic-5" aria-label="즐겨찾기 담기: 용의 계약">즐겨찾기 담기</button>
-                    </li>
-                    <li id="comic-6" class="comic-card" data-genre="fantasy" data-title="마법학교 신입생">
-                        <span class="comic-genre">판타지</span>
-                        <h4>마법학교 신입생</h4>
-                        <p>전체 98화</p>
-                        <button class="favorite-btn" type="button" data-target="#comic-6" aria-label="즐겨찾기 담기: 마법학교 신입생">즐겨찾기 담기</button>
-                    </li>
-                </ul>
+                <ul class="comic-list"></ul>
 
                 <div class="favorite-box">
                     <h4>내 즐겨찾기 <span id="favorite-count">0 / 3개</span></h4>
@@ -328,12 +288,12 @@
             </section>
         </section>
 
-        <dialog id="remove-dialog" aria-labelledby="remove-title" aria-describedby="remove-msg">
+        <dialog id="remove-dialog" class="modal" aria-labelledby="remove-title" aria-describedby="remove-msg">
             <h2 id="remove-title">즐겨찾기에서 뺄까요?</h2>
             <p id="remove-msg"></p>
             <div class="dialog-actions">
-                <button id="remove-cancel" type="button" autofocus>그대로 두기</button>
-                <button id="remove-confirm" type="button">빼기</button>
+                <button id="remove-cancel" class="button button-secondary" type="button" data-dialog-cancel autofocus>그대로 두기</button>
+                <button id="remove-confirm" class="button" type="button" data-dialog-confirm>즐겨찾기 빼기</button>
             </div>
         </dialog>
 
@@ -355,6 +315,6 @@
         <small>ⓒ 2026 만화 보기 서비스</small>
     </footer>
 
-    <script src="script.js?v=11"></script>
+    <script src="script.js?v=12"></script>
 </body>
 </html>

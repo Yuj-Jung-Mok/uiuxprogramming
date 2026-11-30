@@ -169,69 +169,54 @@ function handleAgreeChange() {
 
 agreeCheck.addEventListener("change", handleAgreeChange);
 
-const tabList = document.querySelector(".tabs");
-const tabs = [...tabList.querySelectorAll(".tab")];
-const panels = document.querySelectorAll(".panel");
+// 각 탭 목록의 선택 상태와 연결된 패널을 함께 바꾼다.
+function setupTabs(tabList) {
+    const tabs = [...tabList.querySelectorAll('[role="tab"]')];
 
-function resetTabsAndPanels() {
-    tabs.forEach((tab) => {
-        tab.classList.remove("is-active");
-        tab.setAttribute("aria-selected", "false");
-        tab.tabIndex = -1;
+    function activateTab(selectedTab) {
+        tabs.forEach((tab) => {
+            const isSelected = tab === selectedTab;
+            const panel = document.getElementById(tab.getAttribute("aria-controls"));
+
+            tab.setAttribute("aria-selected", String(isSelected));
+            tab.tabIndex = isSelected ? 0 : -1;
+            panel.hidden = !isSelected;
+        });
+    }
+
+    tabList.addEventListener("click", (event) => {
+        const tab = event.target.closest('[role="tab"]');
+        if (tabs.includes(tab)) activateTab(tab);
     });
 
-    panels.forEach((panel) => {
-        panel.classList.remove("is-active");
-        panel.hidden = true;
+    function updateTabOrientation() {
+        tabList.setAttribute("aria-orientation", mobileLayout.matches ? "vertical" : "horizontal");
+    }
+
+    mobileLayout.addEventListener("change", updateTabOrientation);
+    updateTabOrientation();
+
+    tabList.addEventListener("keydown", (event) => {
+        const index = tabs.indexOf(event.target);
+        if (index === -1) return;
+
+        const previousKey = mobileLayout.matches ? "ArrowUp" : "ArrowLeft";
+        const nextKey = mobileLayout.matches ? "ArrowDown" : "ArrowRight";
+        let nextIndex;
+
+        if (event.key === previousKey) nextIndex = (index - 1 + tabs.length) % tabs.length;
+        else if (event.key === nextKey) nextIndex = (index + 1) % tabs.length;
+        else if (event.key === "Home") nextIndex = 0;
+        else if (event.key === "End") nextIndex = tabs.length - 1;
+        else return;
+
+        event.preventDefault();
+        activateTab(tabs[nextIndex]);
+        tabs[nextIndex].focus();
     });
 }
 
-function activateTab(clickedTab) {
-    const targetSelector = clickedTab.dataset.target;
-    const targetPanel = document.querySelector(targetSelector);
-
-    clickedTab.classList.add("is-active");
-    clickedTab.setAttribute("aria-selected", "true");
-    clickedTab.tabIndex = 0;
-
-    targetPanel.classList.add("is-active");
-    targetPanel.hidden = false;
-}
-
-function handleTabClick(event) {
-    resetTabsAndPanels();
-    activateTab(event.currentTarget);
-}
-
-tabs.forEach((tab) => {
-    tab.addEventListener("click", handleTabClick);
-});
-
-function updateTabOrientation() {
-    tabList.setAttribute("aria-orientation", mobileLayout.matches ? "vertical" : "horizontal");
-}
-
-mobileLayout.addEventListener("change", updateTabOrientation);
-updateTabOrientation();
-
-tabList.addEventListener("keydown", (event) => {
-    const index = tabs.indexOf(event.target);
-    const vertical = mobileLayout.matches;
-    const previousKey = vertical ? "ArrowUp" : "ArrowLeft";
-    const nextKey = vertical ? "ArrowDown" : "ArrowRight";
-    let nextIndex;
-
-    if (event.key === previousKey) nextIndex = (index - 1 + tabs.length) % tabs.length;
-    else if (event.key === nextKey) nextIndex = (index + 1) % tabs.length;
-    else if (event.key === "Home") nextIndex = 0;
-    else if (event.key === "End") nextIndex = tabs.length - 1;
-    else return;
-
-    event.preventDefault();
-    resetTabsAndPanels();
-    activateTab(tabs[nextIndex]);
-    tabs[nextIndex].focus();
-});
+document.querySelectorAll(".tabs").forEach(setupTabs);
 
 const readingFlow = document.querySelector("#reading-flow");
 const readingForm = document.querySelector("#reading-form");
@@ -283,9 +268,38 @@ function showStep(index, focusTarget = flowSteps[index].querySelector("h3")) {
     focusTarget.focus();
 }
 
+// 닫기 버튼과 Esc는 같은 취소 동작을 사용한다.
+function setupModal(dialog, onConfirm, onCancel) {
+    const cancelButton = dialog.querySelector("[data-dialog-cancel]");
+    const confirmButton = dialog.querySelector("[data-dialog-confirm]");
+
+    function cancelModal() {
+        dialog.close();
+        onCancel();
+    }
+
+    cancelButton.addEventListener("click", cancelModal);
+    dialog.addEventListener("cancel", (event) => {
+        event.preventDefault();
+        cancelModal();
+    });
+    confirmButton.addEventListener("click", () => {
+        if (!dialog.open) return;
+        dialog.close();
+        onConfirm();
+    });
+    dialog.addEventListener("keydown", (event) => {
+        if (event.key !== "Tab") return;
+
+        const lastButton = event.shiftKey ? cancelButton : confirmButton;
+        if (event.target !== lastButton) return;
+
+        event.preventDefault();
+        (event.shiftKey ? confirmButton : cancelButton).focus();
+    });
+}
+
 const readingDialog = document.querySelector("#reading-dialog");
-const readingCancel = document.querySelector("#reading-cancel");
-const readingConfirm = document.querySelector("#reading-confirm");
 
 function revokeReadingAgreement() {
     agreeCheck.checked = false;
@@ -299,23 +313,10 @@ startButton.addEventListener("click", () => {
     readingDialog.showModal();
 });
 
-readingCancel.addEventListener("click", () => {
-    readingDialog.close();
-    revokeReadingAgreement();
-});
-
-readingDialog.addEventListener("cancel", (event) => {
-    event.preventDefault();
-    readingDialog.close();
-    revokeReadingAgreement();
-});
-
-readingConfirm.addEventListener("click", () => {
-    if (!agreeCheck.checked) return;
-    readingDialog.close();
+setupModal(readingDialog, () => {
     readingFlow.hidden = false;
     showStep(0, titleInput);
-});
+}, revokeReadingAgreement);
 
 function updateTitleExperience() {
     const length = titleInput.value.length;
@@ -546,21 +547,66 @@ const resultMessage = document.querySelector("#result-msg");
 const noResult = document.querySelector("#no-result");
 const searchClear = document.querySelector("#search-clear");
 const searchAll = document.querySelector("#search-all");
-const comicCards = document.querySelectorAll(".comic-card");
+const comicList = document.querySelector(".comic-list");
 const genreFilterButtons = document.querySelectorAll(".genre-filter");
 const allGenresButton = document.querySelector('[data-genre-filter="all"]');
 let currentGenreFilter = "all";
-const favoriteButtons = document.querySelectorAll(".favorite-btn");
 const favoriteCount = document.querySelector("#favorite-count");
 const favoriteList = document.querySelector("#favorite-list");
 const favoriteMessage = document.querySelector("#favorite-msg");
 const removeDialog = document.querySelector("#remove-dialog");
 const removeMessage = document.querySelector("#remove-msg");
-const removeCancel = document.querySelector("#remove-cancel");
-const removeConfirm = document.querySelector("#remove-confirm");
 const maxFavorites = 3;
 const defaultCompleteText = completeMessage.textContent;
 let removeTarget = null;
+
+const comics = [
+    { id: "comic-1", genre: "action", title: "불꽃 검객", chapters: 120 },
+    { id: "comic-2", genre: "action", title: "강철 주먹", chapters: 86 },
+    { id: "comic-3", genre: "daily", title: "우리 동네 빵집", chapters: 72 },
+    { id: "comic-4", genre: "daily", title: "고양이와 자취생", chapters: 40 },
+    { id: "comic-5", genre: "fantasy", title: "용의 계약", chapters: 150 },
+    { id: "comic-6", genre: "fantasy", title: "마법학교 신입생", chapters: 98 }
+];
+const comicGenreNames = { action: "액션", daily: "일상", fantasy: "판타지" };
+
+function createText(tag, className, text) {
+    const element = document.createElement(tag);
+    element.className = className;
+    element.textContent = text;
+    return element;
+}
+
+function createComicCard(comic) {
+    const card = document.createElement("li");
+    card.id = comic.id;
+    card.className = "comic-card";
+    card.dataset.genre = comic.genre;
+    card.dataset.title = comic.title;
+
+    const labels = document.createElement("div");
+    labels.className = "comic-labels";
+    const favoriteState = createText("span", "comic-state", "즐겨찾기 담김");
+    favoriteState.hidden = true;
+    labels.append(createText("span", "comic-genre", comicGenreNames[comic.genre]), favoriteState);
+
+    const button = createText("button", "button favorite-btn", "즐겨찾기 담기");
+    button.type = "button";
+    button.dataset.action = "favorite";
+    button.setAttribute("aria-label", button.textContent + ": " + comic.title);
+
+    card.append(
+        labels,
+        createText("h4", "comic-title", comic.title),
+        createText("p", "comic-chapters", "전체 " + comic.chapters + "화"),
+        button
+    );
+    return card;
+}
+
+comics.forEach((comic) => {
+    comicList.append(createComicCard(comic));
+});
 
 // 7주차 2단계에서 책갈피와 함께 고른 장르 이름을 " · "로 이어 붙인다.
 function getMyGenreText() {
@@ -607,7 +653,7 @@ function showMyGenres() {
 function updateComicList() {
     const keyword = comicSearch.value.trim();
     let count = 0;
-    const cards = document.querySelectorAll(".comic-card");
+    const cards = comicList.querySelectorAll(".comic-card");
 
     cards.forEach((card) => {
         const genreInput = document.querySelector("#genre-" + card.dataset.genre);
@@ -655,9 +701,7 @@ function updateFavoriteSummary() {
     let names = "";
     let count = 0;
 
-    comicCards.forEach((card) => {
-        if (!card.classList.contains("is-favorite")) return;
-
+    comicList.querySelectorAll(".comic-card.is-favorite").forEach((card) => {
         count += 1;
         names += (names ? ", " : "") + card.dataset.title;
     });
@@ -672,9 +716,12 @@ function setFavorite(card, isFavorite) {
     const button = card.querySelector(".favorite-btn");
 
     card.classList.toggle("is-favorite", isFavorite);
+    card.querySelector(".comic-state").hidden = !isFavorite;
+    button.classList.toggle("button-secondary", isFavorite);
     button.textContent = isFavorite ? "즐겨찾기 빼기" : "즐겨찾기 담기";
     button.setAttribute("aria-label", button.textContent + ": " + card.dataset.title);
-    updateFavoriteSummary();
+    if (isFavorite) button.setAttribute("aria-haspopup", "dialog");
+    else button.removeAttribute("aria-haspopup");
 }
 
 function showFavoriteMessage(text, state) {
@@ -694,7 +741,8 @@ function resetCollection() {
     comicSearch.value = "";
     noResult.hidden = true;
     resultMessage.textContent = "";
-    comicCards.forEach((card) => setFavorite(card, false));
+    comicList.querySelectorAll(".comic-card.is-favorite").forEach((card) => setFavorite(card, false));
+    updateFavoriteSummary();
     showFavoriteMessage("", "");
     completeMessage.textContent = defaultCompleteText;
 }
@@ -746,7 +794,10 @@ searchAll.addEventListener("click", () => {
 });
 
 function handleFavoriteClick(event) {
-    const card = document.querySelector(event.currentTarget.dataset.target);
+    const button = event.target.closest('[data-action="favorite"]');
+    if (!button) return;
+
+    const card = button.closest(".comic-card");
     const title = card.dataset.title;
 
     if (card.classList.contains("is-favorite")) {
@@ -762,12 +813,11 @@ function handleFavoriteClick(event) {
     }
 
     setFavorite(card, true);
+    updateFavoriteSummary();
     showFavoriteMessage("'" + title + "'을(를) 즐겨찾기에 담았습니다.", "success");
 }
 
-favoriteButtons.forEach((button) => {
-    button.addEventListener("click", handleFavoriteClick);
-});
+comicList.addEventListener("click", handleFavoriteClick);
 
 function focusAfterFavoriteChange(card) {
     const button = card.querySelector(".favorite-btn");
@@ -783,24 +833,13 @@ function keepFavorite() {
     removeTarget = null;
 }
 
-removeCancel.addEventListener("click", () => {
-    removeDialog.close();
-    keepFavorite();
-});
-
-removeDialog.addEventListener("cancel", (event) => {
-    event.preventDefault();
-    removeDialog.close();
-    keepFavorite();
-});
-
-removeConfirm.addEventListener("click", () => {
-    removeDialog.close();
+setupModal(removeDialog, () => {
     setFavorite(removeTarget, false);
+    updateFavoriteSummary();
     showFavoriteMessage("'" + removeTarget.dataset.title + "'을(를) 즐겨찾기에서 뺐습니다.", "");
     focusAfterFavoriteChange(removeTarget);
     removeTarget = null;
-});
+}, keepFavorite);
 
 collectionBack.addEventListener("click", () => {
     const count = updateFavoriteSummary();

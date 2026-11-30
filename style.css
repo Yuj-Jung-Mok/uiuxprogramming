@@ -1,5 +1,7 @@
 :root {
-    --blue: #4b43c9;
+    --button-fill: #4b43c9;
+    --button-hover: #4b43db;
+    --blue: var(--button-fill);
     --muted: #5b5870;
     --focus: #4338b5;
     --lavender: #eeedff;
@@ -231,7 +233,7 @@ button {
     border: 0;
     border-radius: 10px;
     color: #ffffff;
-    background-color: #4b43c9;
+    background-color: var(--button-fill);
     cursor: pointer;
     transition: transform 0.2s ease;
 }
@@ -242,7 +244,23 @@ button {
 }
 
 button:hover {
-    background-color: #4b43db;
+    background-color: var(--button-hover);
+}
+
+.button {
+    min-height: 44px;
+    border: 1px solid transparent;
+}
+
+.button-secondary {
+    color: var(--blue);
+    background-color: var(--header-surface);
+    border-color: var(--blue);
+}
+
+.button-secondary:hover {
+    color: #ffffff;
+    background-color: var(--button-hover);
 }
 
 :focus-visible {
@@ -389,22 +407,21 @@ body.dark .subscribe-card {
 }
 
 .tab {
-    color: #5b5870;
+    color: var(--muted);
     background-color: #ffffff;
     border: 1px solid #deddea;
 }
 
 .tab:hover {
     color: #ffffff;
-    background-color: #4b43db;
+    background-color: var(--button-hover);
 }
 
-.tab.is-active {
-    color: #634bff;
+.tab[aria-selected="true"] {
+    color: var(--blue);
     background-color: #ffffff;
-    border-color: #4b43c9;
+    border-color: var(--blue);
     border-bottom: 4px solid currentColor;
-    font-weight: 700;
 }
 
 .panel {
@@ -423,7 +440,7 @@ body.dark .tab {
     border-color: #50515f;
 }
 
-body.dark .tab.is-active {
+body.dark .tab[aria-selected="true"] {
     color: #b9b5ff;
     border-color: #b8b5ff;
 }
@@ -433,8 +450,7 @@ body.dark .panel {
     border-color: #50515f;
 }
 
-#reading-dialog,
-#remove-dialog {
+.modal {
     width: min(520px, calc(100% - 32px));
     max-width: none;
     padding: 24px;
@@ -444,15 +460,10 @@ body.dark .panel {
     color: #27232c;
 }
 
-#reading-dialog::backdrop,
-#remove-dialog::backdrop {background: rgba(30, 20, 39, 0.6);}
-#reading-dialog .dialog-actions,
-#remove-dialog .dialog-actions {display: flex; gap: 12px; justify-content: flex-end; margin-top: 20px;}
-#reading-dialog button,
-#remove-dialog button {min-height: 44px;}
+.modal::backdrop {background: rgba(30, 20, 39, 0.6);}
+.modal .dialog-actions {display: flex; gap: 12px; justify-content: flex-end; margin-top: 20px;}
 
-body.dark #reading-dialog,
-body.dark #remove-dialog {
+body.dark .modal {
     background: #50515f;
     color: #ffffff;
 }
@@ -621,40 +632,41 @@ body.dark .reading-flow {
     background-color: #f4f3ff;
 }
 
-.comic-card h4 {
+.comic-title {
     margin: 0;
     font-size: 18px;
+    overflow-wrap: anywhere;
 }
 
-.comic-card p {margin: 0 0 8px;}
+.comic-chapters {margin: 0 0 8px;}
 
-.comic-genre {
-    align-self: flex-start;
+.comic-labels {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+}
+
+.comic-genre,
+.comic-state {
     padding: 2px 10px;
     border-radius: 999px;
-    color: #4b43c9;
-    background-color: #ffffff;
+    color: var(--blue);
+    background-color: var(--header-surface);
     font-size: 14px;
     font-weight: 700;
 }
 
+.comic-state {
+    background-color: var(--lavender);
+}
+
 .comic-card .favorite-btn {margin-top: auto;}
 
-/* 즐겨찾기에 담긴 카드는 테두리와 버튼 색으로 상태를 보여 줍니다. */
+/* 즐겨찾기에 담긴 카드는 문구와 테두리로 상태를 보여 줍니다. */
 .comic-card.is-favorite {
-    border: 2px solid #4b43c9;
+    border-color: var(--blue);
+    box-shadow: inset 0 0 0 1px var(--blue);
     background-color: #ecebff;
-}
-
-.comic-card.is-favorite .favorite-btn {
-    color: #4b43c9;
-    background-color: #ffffff;
-    border: 1px solid #4b43c9;
-}
-
-.comic-card.is-favorite .favorite-btn:hover {
-    color: #ffffff;
-    background-color: #4b43db;
 }
 
 .favorite-box {
@@ -697,7 +709,7 @@ body.dark .comic-card {
     border-color: #50515f;
 }
 
-body.dark .comic-card.is-favorite {border-color: #b9b5ff;}
+body.dark .comic-card.is-favorite {border-color: var(--blue);}
 body.dark .comic-genre {background-color: #50515f; color: #ffffff;}
 body.dark .favorite-box {border-color: #2d2e38;}
 body.dark .no-result {background-color: #2d2e38;}
@@ -821,7 +833,8 @@ body.dark #genre-scope-msg.is-notice {color: #7a4b00;}
         width: auto;
     }
 
-    button {
+    button,
+    .button {
         /* 모바일에서도 버튼의 누르는 영역이 너무 낮아지지 않게 */
         min-height: 48px;
     }
@@ -837,10 +850,7 @@ body.dark #genre-scope-msg.is-notice {color: #7a4b00;}
     }
 
     .reading-flow {padding: 20px;}
-    #reading-dialog .dialog-actions,
-    #remove-dialog .dialog-actions {flex-direction: column;}
-    #reading-dialog .dialog-actions button,
-    #remove-dialog .dialog-actions button {width: 100%;}
+    .modal .dialog-actions {flex-direction: column;}
     .reading-flow .step-actions {flex-direction: column;}
     .reading-flow .step-actions button {width: 100%;}
     .reading-flow input[type="checkbox"],
