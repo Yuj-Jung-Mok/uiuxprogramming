@@ -252,6 +252,22 @@ button:hover {
     border: 1px solid transparent;
 }
 
+.reading-start {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 18px;
+    border-radius: 10px;
+    background-color: var(--button-fill);
+    color: #ffffff;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.reading-start:hover {
+    background-color: var(--button-hover);
+}
+
 .button-secondary {
     color: var(--blue);
     background-color: var(--header-surface);

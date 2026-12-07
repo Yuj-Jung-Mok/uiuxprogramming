@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@100..900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=13">
+    <link rel="stylesheet" href="style.css?v=14">
 </head>
 <body>
     <a class="skip-link" href="#top">본문 바로가기</a>
@@ -27,7 +27,8 @@
             <nav id="main-nav" class="main-nav" aria-label="주요 메뉴">
                 <ul>
                     <li><a href="#about">서비스 소개</a></li>
-                    <li><a href="#features">만화 보기</a></li>
+                    <li><a href="#features">주요 기능</a></li>
+                    <li><a href="#event-practice">읽기 설정</a></li>
                     <li><a href="#steps">이용 방법</a></li>
                     <li><a href="#subscribe">만화 소식 받기</a></li>
                 </ul>
@@ -39,6 +40,7 @@
         <section id="about" tabindex="-1">
             <h1>만화책방</h1>
             <h2>편안한 환경에서 즐길 수 있는 만화 보기</h2>
+            <a class="button reading-start" href="#event-practice">읽기 설정 시작하기</a>
 
             <img src="assets/images/service.png" alt="연필 옆에 만화책 세 권이 쌓여 있는 그림" width="360" height="360">
 
@@ -47,7 +49,7 @@
         </section>
 
         <section id="features" tabindex="-1">
-            <h2>만화 보기</h2>
+            <h2>주요 기능</h2>
             <div class="tabs" role="tablist" aria-label="기능 선택">
                 <button 
                     id="tab-view" 
@@ -116,13 +118,13 @@
         <section id="steps" tabindex="-1">
             <h2>이용 방법</h2>
             <ol>
-                <li>회원가입 및 로그인합니다.</li>
-                <li>보고 싶은 만화를 선택하여 감상합니다.</li>
-                <li>좋아하는 만화를 즐겨찾기하고, 보던 위치에서 이어봅니다.</li>
+                <li>읽기 설정에서 만화 정보 활용에 동의하고 설정을 시작합니다.</li>
+                <li>만화 제목과 읽기 조건을 입력한 뒤 확인 화면에서 내용을 저장합니다.</li>
+                <li>완료 화면에서 선택한 장르의 만화를 찾아 즐겨찾기에 담을 수 있습니다.</li>
             </ol>
         </section>
 
-        <section id="event-practice">
+        <section id="event-practice" tabindex="-1">
             <h2>만화 읽기 설정</h2>
             <div class="event-grid">
                 <article class="event-card">
@@ -144,10 +146,10 @@
                         만화 정보 수집 활용에 동의합니다.
                     </label>
                     <p id="agree-msg" aria-live="polite">
-                        동의 후 만화를 볼 수 있습니다.
+                        동의하면 만화 제목과 읽기 조건을 설정할 수 있습니다.
                     </p>
                     <button id="start-btn" type="button" aria-haspopup="dialog" aria-describedby="agree-msg" disabled>
-                        만화 보기
+                        만화 읽기 설정 시작하기
                     </button>
                 </article>
 
@@ -159,7 +161,7 @@
             <p id="reading-description">만화 정보 활용에 동의하면 만화 제목과 읽기 조건을 설정할 수 있습니다.</p>
             <div class="dialog-actions">
                 <button id="reading-cancel" class="button button-secondary" type="button" data-dialog-cancel autofocus>동의 안내 닫기</button>
-                <button id="reading-confirm" class="button" type="button" data-dialog-confirm>동의하고 만화 보기</button>
+                <button id="reading-confirm" class="button" type="button" data-dialog-confirm>동의하고 설정 시작하기</button>
             </div>
         </dialog>
 
@@ -240,7 +242,7 @@
                 </div>
                 <div id="save-actions" class="step-actions" aria-busy="false">
                     <button id="summary-prev" type="button">수정하기</button>
-                    <button id="finish-button" type="submit">설정 완료하기</button>
+                    <button id="finish-button" type="submit">읽기 설정 저장하기</button>
                 </div>
                 <p id="submit-status" class="submit-status" role="status"></p>
             </section>
@@ -329,6 +331,6 @@
         <small>ⓒ 2026 만화 보기 서비스</small>
     </footer>
 
-    <script src="script.js?v=13.1"></script>
+    <script src="script.js?v=14"></script>
 </body>
 </html>

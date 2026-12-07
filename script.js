@@ -156,9 +156,9 @@ function handleAgreeChange() {
     const agreed = agreeCheck.checked;
 
     startButton.disabled = !agreed;
-    agreeMessage.textContent = agreed 
-    ? "만화를 볼 수 있습니다." 
-    : "동의 후 만화를 볼 수 있습니다.";
+    agreeMessage.textContent = agreed
+        ? "만화 읽기 설정을 시작할 수 있습니다."
+        : "동의하면 만화 제목과 읽기 조건을 설정할 수 있습니다.";
 
     if (agreed) {
         agreeMessage.classList.add("is-ready");
@@ -516,7 +516,7 @@ function setSubmitState(state, message) {
     draftDiscard.disabled = isSubmitting;
     summaryPrev.disabled = isSubmitting;
     finishButton.disabled = isSubmitting;
-    finishButton.textContent = isSubmitting ? "설정을 저장하는 중…" : "설정 완료하기";
+    finishButton.textContent = isSubmitting ? "설정을 저장하는 중…" : "읽기 설정 저장하기";
     submitStatus.textContent = message;
     submitStatus.classList.toggle("is-success", state === "success");
     submitStatus.classList.toggle("has-error", state === "error");
