@@ -245,6 +245,12 @@ const submitStatus = document.querySelector("#submit-status");
 const saveActions = document.querySelector("#save-actions");
 let isSubmitting = false;
 const restartButton = document.querySelector("#restart-button");
+const draftKey = "comicReadingDraft";
+const draftNotice = document.querySelector("#draft-notice");
+const draftStatus = document.querySelector("#draft-status");
+const draftDiscard = document.querySelector("#draft-discard");
+const draftDialog = document.querySelector("#draft-dialog");
+let currentReadingStep = 0;
 const formData = {
     title: "",
     chapters: "3",
@@ -252,7 +258,8 @@ const formData = {
     genreCount: "0"
 };
 
-function showStep(index, focusTarget = flowSteps[index].querySelector("h3")) {
+function showStep(index, focusTarget = flowSteps[index].querySelector("h3"), keepDraft = true) {
+    currentReadingStep = index;
     flowSteps.forEach((step, i) => {
         step.hidden = i !== index;
     });
@@ -266,6 +273,90 @@ function showStep(index, focusTarget = flowSteps[index].querySelector("h3")) {
     });
 
     focusTarget.focus();
+    if (keepDraft && index < progressItems.length) saveReadingDraft();
+    if (index >= progressItems.length) showDraftNotice("");
+}
+
+// 13주차: 현재 탭의 작성 내용과 1~3단계 위치를 임시 보관합니다.
+function showDraftNotice(message, canDiscard = false) {
+    draftNotice.hidden = !message;
+    if (draftStatus.textContent !== message) draftStatus.textContent = message;
+    draftDiscard.hidden = !canDiscard;
+}
+
+function clearReadingDraft() {
+    try {
+        sessionStorage.removeItem(draftKey);
+        showDraftNotice("");
+        return true;
+    } catch {
+        showDraftNotice("임시 보관 내용을 지우지 못했습니다. 브라우저 탭을 닫아 주세요.");
+        return false;
+    }
+}
+
+function saveReadingDraft() {
+    if (readingFlow.hidden || currentReadingStep >= progressItems.length) return;
+
+    const draft = {
+        title: titleInput.value,
+        nickname: nicknameInput.value,
+        chapters: chapterRange.value,
+        bookmark: bookmarkOption.checked,
+        genres: [...genreInputs].filter((input) => input.checked).map((input) => input.value),
+        step: currentReadingStep + 1
+    };
+
+    if (draft.step === 1 && !draft.title && !draft.nickname && draft.chapters === chapterRange.defaultValue
+        && !draft.bookmark && draft.genres.length === 0) {
+        clearReadingDraft();
+        return;
+    }
+
+    try {
+        sessionStorage.setItem(draftKey, JSON.stringify(draft));
+        showDraftNotice("작성 내용을 이 탭에 임시 보관했습니다.", true);
+    } catch {
+        showDraftNotice("작성 내용을 임시 보관하지 못했습니다. 새로고침하면 입력 내용이 사라질 수 있습니다.", true);
+    }
+}
+
+function restoreReadingDraft() {
+    let draft;
+
+    try {
+        draft = JSON.parse(sessionStorage.getItem(draftKey));
+    } catch {
+        return;
+    }
+
+    if (!draft || typeof draft.title !== "string") return;
+
+    titleInput.value = draft.title.slice(0, titleInput.maxLength);
+    nicknameInput.value = typeof draft.nickname === "string" ? draft.nickname.slice(0, nicknameInput.maxLength) : "";
+    handleNicknameInput();
+    updateTitleExperience();
+
+    const chapters = Number(draft.chapters);
+    chapterRange.value = Number.isInteger(chapters) && chapters >= Number(chapterRange.min)
+        && chapters <= Number(chapterRange.max) ? chapters : chapterRange.defaultValue;
+    updateChapterValue();
+    bookmarkOption.checked = draft.bookmark === true;
+    genreInputs.forEach((input) => {
+        input.checked = Array.isArray(draft.genres) && draft.genres.includes(input.value);
+    });
+    syncGenreFields();
+
+    const title = titleInput.value.trim();
+    const index = Number.isInteger(draft.step) && draft.step >= 1 && draft.step <= progressItems.length
+        && title.length >= titleInput.minLength ? draft.step - 1 : 0;
+    formData.title = title;
+    updateReadingSummary();
+    agreeCheck.checked = true;
+    handleAgreeChange();
+    readingFlow.hidden = false;
+    showDraftNotice("작성 내용을 불러왔습니다. " + (index + 1) + "단계부터 이어서 작성할 수 있습니다.", true);
+    showStep(index, undefined, false);
 }
 
 // 닫기 버튼과 Esc는 같은 취소 동작을 사용한다.
@@ -377,10 +468,12 @@ titleNext.addEventListener("click", () => {
     showStep(1);
 });
 
-chapterRange.addEventListener("input", () => {
+function updateChapterValue() {
     chapterValue.value = chapterRange.value + "화";
     chapterRange.setAttribute("aria-valuetext", chapterValue.value);
-});
+}
+
+chapterRange.addEventListener("input", updateChapterValue);
 
 function syncGenreFields() {
     const open = bookmarkOption.checked;
@@ -396,7 +489,7 @@ syncGenreFields();
 
 optionPrev.addEventListener("click", () => showStep(0));
 
-optionNext.addEventListener("click", () => {
+function updateReadingSummary() {
     formData.chapters = chapterRange.value;
     formData.bookmark = bookmarkOption.checked;
 
@@ -407,7 +500,10 @@ optionNext.addEventListener("click", () => {
     summaryChapter.textContent = formData.chapters + "화";
     summaryBookmark.textContent = formData.bookmark ? "사용" : "미사용";
     summaryGenre.textContent = formData.bookmark ? formData.genreCount + "개 장르" : "없음";
+}
 
+optionNext.addEventListener("click", () => {
+    updateReadingSummary();
     showStep(2);
 });
 
@@ -417,6 +513,7 @@ summaryPrev.addEventListener("click", () => showStep(1));
 function setSubmitState(state, message) {
     isSubmitting = state === "loading";
     saveActions.setAttribute("aria-busy", String(isSubmitting));
+    draftDiscard.disabled = isSubmitting;
     summaryPrev.disabled = isSubmitting;
     finishButton.disabled = isSubmitting;
     finishButton.textContent = isSubmitting ? "설정을 저장하는 중…" : "설정 완료하기";
@@ -473,11 +570,7 @@ readingForm.addEventListener("submit", (event) => {
     }
 
     // 이전 단계에서 돌아오지 않고 Enter로 제출해도 최신 값으로 저장합니다.
-    formData.chapters = chapterRange.value;
-    formData.bookmark = bookmarkOption.checked;
-    formData.genreCount = formData.bookmark
-        ? String(genreOptions.querySelectorAll('input[name="genre"]:checked').length)
-        : "0";
+    updateReadingSummary();
 
     setSubmitState("loading", "만화 보기 설정을 저장하고 있습니다.");
     window.setTimeout(() => {
@@ -497,10 +590,11 @@ readingForm.addEventListener("submit", (event) => {
         setSubmitState("success", "만화 보기 설정 저장이 완료되었습니다.");
         completeMessage.textContent = "'" + formData.title + "' 만화 보기 설정을 저장했습니다. 내 장르 만화를 둘러보거나 다시 설정할 수 있습니다.";
         showStep(3);
+        clearReadingDraft();
     }, 600);
 });
 
-restartButton.addEventListener("click", () => {
+function resetReadingForm() {
     readingForm.reset();
     formData.title = "";
     formData.chapters = "3";
@@ -508,6 +602,8 @@ restartButton.addEventListener("click", () => {
     formData.genreCount = "0";
 
     titleInput.value = "";
+    nicknameInput.value = "";
+    handleNicknameInput();
     titleError.textContent = "";
     titleInput.removeAttribute("aria-invalid");
     titleInput.classList.remove("has-error");
@@ -516,8 +612,7 @@ restartButton.addEventListener("click", () => {
     setSubmitState("idle", "");
 
     chapterRange.value = "3";
-    chapterValue.value = "3화";
-    chapterRange.setAttribute("aria-valuetext", chapterValue.value);
+    updateChapterValue();
     bookmarkOption.checked = false;
     genreOptions.querySelectorAll("input").forEach((input) => {
         input.checked = false;
@@ -531,9 +626,25 @@ restartButton.addEventListener("click", () => {
 
     resetCollection();
 
-    showStep(0, titleInput);
+    showStep(0, titleInput, false);
+}
+
+restartButton.addEventListener("click", () => {
+    resetReadingForm();
+    clearReadingDraft();
 });
 
+draftDiscard.addEventListener("click", () => {
+    if (!isSubmitting) draftDialog.showModal();
+});
+
+setupModal(draftDialog, () => {
+    resetReadingForm();
+    if (clearReadingDraft()) showDraftNotice("처음부터 입력할 수 있습니다.");
+}, () => draftDiscard.focus());
+
+readingForm.addEventListener("input", saveReadingDraft);
+nicknameInput.addEventListener("input", saveReadingDraft);
 
 // 중간고사 추가 기능: 내 장르 만화 모아보기와 즐겨찾기
 const completeMessage = document.querySelector("#complete-msg");
@@ -849,3 +960,5 @@ collectionBack.addEventListener("click", () => {
         : "아직 즐겨찾기에 담은 작품이 없습니다. 내 장르 만화를 다시 둘러볼 수 있습니다.";
     showStep(3, collectionOpen);
 });
+
+restoreReadingDraft();

@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@100..900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=12">
+    <link rel="stylesheet" href="style.css?v=13">
 </head>
 <body>
     <a class="skip-link" href="#top">본문 바로가기</a>
@@ -171,6 +171,20 @@
                 <li class="progress__item">3 · 확인</li>
             </ol>
 
+            <div class="draft-notice" id="draft-notice" hidden>
+                <p id="draft-status" role="status"></p>
+                <button id="draft-discard" class="button button-secondary" type="button" aria-haspopup="dialog" hidden>처음부터 입력하기</button>
+            </div>
+
+            <dialog id="draft-dialog" class="modal" aria-labelledby="draft-title" aria-describedby="draft-description">
+                <h3 id="draft-title">작성 내용을 지울까요?</h3>
+                <p id="draft-description">임시 보관한 제목과 읽기 조건을 지우고 1단계부터 다시 입력합니다.</p>
+                <div class="dialog-actions">
+                    <button id="draft-cancel" class="button button-secondary" type="button" data-dialog-cancel autofocus>계속 작성하기</button>
+                    <button id="draft-confirm" class="button" type="button" data-dialog-confirm>지우고 다시 입력하기</button>
+                </div>
+            </dialog>
+
             <form id="reading-form" novalidate>
             <section class="step" data-step="1" hidden>
                 <h3 tabindex="-1">만화 정보를 입력해 주세요.</h3>
@@ -315,6 +329,6 @@
         <small>ⓒ 2026 만화 보기 서비스</small>
     </footer>
 
-    <script src="script.js?v=12"></script>
+    <script src="script.js?v=13.1"></script>
 </body>
 </html>
