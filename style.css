@@ -547,16 +547,50 @@ body.dark .modal {
     accent-color: #4b43c9;
 }
 
-.reading-flow .summary-list > div {
+.summary-list > div {
     display: flex;
     justify-content: space-between;
+    align-items: baseline;
     gap: 16px;
     padding: 12px 0;
     border-bottom: 1px solid #deddea;
 }
 
+.summary-list strong,
+.summary-list dd {
+    min-width: 0;
+    margin: 0;
+    font-weight: 700;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+#complete-msg,
+#result-msg {
+    overflow-wrap: anywhere;
+}
+
+.saved-reading {
+    padding: 16px 20px;
+    margin-bottom: 24px;
+    border: 1px solid var(--header-line);
+    border-radius: 12px;
+    background-color: var(--header-surface);
+}
+
+.saved-reading summary {
+    color: var(--blue);
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.saved-reading .summary-list {
+    margin-bottom: 0;
+}
+
 .reading-flow .step-actions {
     display: flex;
+    flex-wrap: wrap;
     gap: 12px;
     margin-top: 20px;
 }

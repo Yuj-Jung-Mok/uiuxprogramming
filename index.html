@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@100..900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=14">
+    <link rel="stylesheet" href="style.css?v=final">
 </head>
 <body>
     <a class="skip-link" href="#top">본문 바로가기</a>
@@ -39,13 +39,11 @@
     <main id="top" tabindex="-1">
         <section id="about" tabindex="-1">
             <h1>만화책방</h1>
-            <h2>편안한 환경에서 즐길 수 있는 만화 보기</h2>
+            <h2>보고 싶은 만화의 읽기 설정을 저장하세요</h2>
+            <p>만화를 읽기 전에 제목과 회차를 정하고, 좋아하는 장르의 작품을 찾아볼 수 있습니다.</p>
             <a class="button reading-start" href="#event-practice">읽기 설정 시작하기</a>
 
             <img src="assets/images/service.png" alt="연필 옆에 만화책 세 권이 쌓여 있는 그림" width="360" height="360">
-
-            <p>만화를 어디서나 편하게 볼 수 있는 환경을 제공합니다.</p>
-            <p>보던 만화를 어디서든 이어볼 수 있습니다.</p>
         </section>
 
         <section id="features" tabindex="-1">
@@ -89,7 +87,7 @@
                 tabindex="0"
                 aria-labelledby="tab-view">
                 <h3>편리한 조회 기능</h3>
-                <p>어디서든 보고싶은 만화를 선택하여 조회합니다.</p>
+                <p>작품 목록에서 제목이나 장르로 만화를 찾아볼 수 있습니다.</p>
             </div>
 
             <div
@@ -100,7 +98,7 @@
                 aria-labelledby="tab-bookmark"
                 hidden>
                 <h3>책갈피 기능</h3>
-                <p>어디까지 봤는지 기억하지 않고 본 지점을 저장해줍니다.</p>
+                <p>읽기 설정에서 책갈피 사용 여부와 즐겨찾기 장르를 정할 수 있습니다.</p>
             </div>
 
             <div
@@ -111,7 +109,7 @@
                 aria-labelledby="tab-star"
                 hidden>
                 <h3>즐겨찾기 기능</h3>
-                <p>좋아하는 장르의 만화를 즐겨찾기하여 편하게 접근할 수 있습니다.</p>
+                <p>모아보기에서 마음에 드는 작품을 최대 3개까지 담을 수 있습니다.</p>
             </div>
         </section>
 
@@ -120,12 +118,22 @@
             <ol>
                 <li>읽기 설정에서 만화 정보 활용에 동의하고 설정을 시작합니다.</li>
                 <li>만화 제목과 읽기 조건을 입력한 뒤 확인 화면에서 내용을 저장합니다.</li>
-                <li>완료 화면에서 선택한 장르의 만화를 찾아 즐겨찾기에 담을 수 있습니다.</li>
+                <li>완료 화면에서 저장한 조건을 다시 보거나 장르별 만화를 찾아볼 수 있습니다.</li>
             </ol>
         </section>
 
         <section id="event-practice" tabindex="-1">
             <h2>만화 읽기 설정</h2>
+            <details id="saved-reading" class="saved-reading" aria-describedby="saved-reading-help" hidden>
+                <summary>저장한 읽기 설정 보기</summary>
+                <p id="saved-reading-help">이 브라우저에 마지막으로 저장한 설정입니다.</p>
+                <dl class="summary-list">
+                    <div><dt>만화 제목</dt><dd id="saved-reading-title"></dd></div>
+                    <div><dt>보여줄 회차 수</dt><dd id="saved-reading-chapter"></dd></div>
+                    <div><dt>책갈피 기능</dt><dd id="saved-reading-bookmark"></dd></div>
+                    <div><dt>즐겨찾기 장르</dt><dd id="saved-reading-genres"></dd></div>
+                </dl>
+            </details>
             <div class="event-grid">
                 <article class="event-card">
                     <h3>화면 테마</h3>
@@ -253,8 +261,9 @@
                 <h3 tabindex="-1">만화 보기 설정이 완료되었습니다.</h3>
                 <p id="complete-msg" aria-live="polite">설정한 내용을 확인했습니다. 필요하면 다시 설정할 수 있습니다.</p>
                 <div class="step-actions">
-                    <button id="restart-button" type="button">다시 설정하기</button>
                     <button id="collection-open" type="button">내 장르 만화 보러 가기</button>
+                    <button id="saved-reading-open" class="button button-secondary" type="button">저장한 설정 다시 보기</button>
+                    <button id="restart-button" class="button button-secondary" type="button">다시 설정하기</button>
                 </div>
             </section>
 
@@ -331,6 +340,6 @@
         <small>ⓒ 2026 만화 보기 서비스</small>
     </footer>
 
-    <script src="script.js?v=14"></script>
+    <script src="script.js?v=final"></script>
 </body>
 </html>

@@ -246,6 +246,13 @@ const saveActions = document.querySelector("#save-actions");
 let isSubmitting = false;
 const restartButton = document.querySelector("#restart-button");
 const draftKey = "comicReadingDraft";
+const readingSettingsKey = "comicReadingSettings";
+const savedReading = document.querySelector("#saved-reading");
+const savedReadingOpen = document.querySelector("#saved-reading-open");
+const savedReadingTitle = document.querySelector("#saved-reading-title");
+const savedReadingChapter = document.querySelector("#saved-reading-chapter");
+const savedReadingBookmark = document.querySelector("#saved-reading-bookmark");
+const savedReadingGenres = document.querySelector("#saved-reading-genres");
 const draftNotice = document.querySelector("#draft-notice");
 const draftStatus = document.querySelector("#draft-status");
 const draftDiscard = document.querySelector("#draft-discard");
@@ -254,8 +261,7 @@ let currentReadingStep = 0;
 const formData = {
     title: "",
     chapters: "3",
-    bookmark: false,
-    genreCount: "0"
+    bookmark: false
 };
 
 function showStep(index, focusTarget = flowSteps[index].querySelector("h3"), keepDraft = true) {
@@ -493,13 +499,10 @@ function updateReadingSummary() {
     formData.chapters = chapterRange.value;
     formData.bookmark = bookmarkOption.checked;
 
-    const count = genreOptions.querySelectorAll("input:checked");
-    formData.genreCount = formData.bookmark ? String(count.length) : "0";
-
     summaryTitle.textContent = formData.title;
     summaryChapter.textContent = formData.chapters + "화";
     summaryBookmark.textContent = formData.bookmark ? "사용" : "미사용";
-    summaryGenre.textContent = formData.bookmark ? formData.genreCount + "개 장르" : "없음";
+    summaryGenre.textContent = getMyGenreText() || "없음";
 }
 
 optionNext.addEventListener("click", () => {
@@ -535,13 +538,52 @@ function saveReadingSettings() {
     };
 
     try {
-        localStorage.setItem("comicReadingSettings", JSON.stringify(settings));
+        localStorage.setItem(readingSettingsKey, JSON.stringify(settings));
         return true;
     } catch (error) {
         console.error("만화 보기 설정을 저장하지 못했습니다.", error);
         return false;
     }
 }
+
+function refreshSavedReading() {
+    let settings;
+
+    try {
+        settings = JSON.parse(localStorage.getItem(readingSettingsKey));
+    } catch {
+        settings = null;
+    }
+
+    const canShow = typeof settings?.title === "string" && settings.title.trim().length >= titleInput.minLength;
+    savedReading.hidden = !canShow;
+    savedReadingOpen.hidden = !canShow;
+    if (!canShow) {
+        savedReading.open = false;
+        return;
+    }
+
+    const chapters = Number(settings.chapters);
+    const validChapters = Number.isInteger(chapters) && chapters >= Number(chapterRange.min) && chapters <= Number(chapterRange.max);
+    const bookmark = settings.bookmark === true;
+    const genres = bookmark && Array.isArray(settings.genres)
+        ? [...genreInputs].filter((input) => settings.genres.includes(input.value)).map((input) => input.value)
+        : [];
+
+    savedReadingTitle.textContent = settings.title;
+    savedReadingChapter.textContent = (validChapters ? chapters : chapterRange.defaultValue) + "화";
+    savedReadingBookmark.textContent = bookmark ? "사용" : "미사용";
+    savedReadingGenres.textContent = genres.join(" · ") || "없음";
+}
+
+savedReadingOpen.addEventListener("click", () => {
+    savedReading.open = true;
+    savedReading.querySelector("summary").focus();
+});
+
+window.addEventListener("storage", (event) => {
+    if (event.key === readingSettingsKey || event.key === null) refreshSavedReading();
+});
 
 // 9주차: 단계 이동과 마지막 저장을 하나의 form submit 경로로 처리합니다.
 readingForm.addEventListener("submit", (event) => {
@@ -588,6 +630,7 @@ readingForm.addEventListener("submit", (event) => {
         }
 
         setSubmitState("success", "만화 보기 설정 저장이 완료되었습니다.");
+        refreshSavedReading();
         completeMessage.textContent = "'" + formData.title + "' 만화 보기 설정을 저장했습니다. 내 장르 만화를 둘러보거나 다시 설정할 수 있습니다.";
         showStep(3);
         clearReadingDraft();
@@ -599,7 +642,6 @@ function resetReadingForm() {
     formData.title = "";
     formData.chapters = "3";
     formData.bookmark = false;
-    formData.genreCount = "0";
 
     titleInput.value = "";
     nicknameInput.value = "";
@@ -961,4 +1003,5 @@ collectionBack.addEventListener("click", () => {
     showStep(3, collectionOpen);
 });
 
+refreshSavedReading();
 restoreReadingDraft();
